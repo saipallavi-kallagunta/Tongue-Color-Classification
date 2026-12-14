@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About – TongueTCM</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --crimson:#C0392B; --deep-red:#8B1A1A; --gold:#D4AF37; --pale:#FDF6EC; --ink:#1A0A0A; --muted:#6B4F4F; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--pale);color:var(--ink);}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:18px 60px;background:rgba(253,246,236,0.95);border-bottom:1px solid rgba(192,57,43,0.12);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--deep-red);text-decoration:none;}
+  .nav-logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:28px;list-style:none;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:0.88rem;font-weight:500;}
+  .nav-links a:hover{color:var(--crimson);}
+
+  .about-hero{background:var(--ink);padding:100px 60px;color:white;position:relative;overflow:hidden;}
+  .about-hero::before{content:'關於';position:absolute;bottom:-40px;right:40px;font-size:250px;color:rgba(255,255,255,0.02);font-family:serif;}
+  .label{font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+  .about-hero h1{font-family:'Playfair Display',serif;font-size:3.5rem;line-height:1.1;margin-bottom:24px;}
+  .about-hero h1 em{font-style:italic;color:var(--crimson);}
+  .about-hero p{font-size:1rem;line-height:1.75;color:rgba(255,255,255,0.6);max-width:600px;}
+
+  .tech-section{padding:80px 60px;}
+  .section-title{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:48px;}
+  .tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;}
+  .tech-card{background:white;border-radius:20px;padding:32px;border:1px solid rgba(192,57,43,0.08);transition:all 0.3s;}
+  .tech-card:hover{border-color:var(--crimson);transform:translateY(-4px);box-shadow:0 20px 50px rgba(192,57,43,0.1);}
+  .tech-icon{font-size:2rem;margin-bottom:16px;}
+  .tech-card h3{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:10px;}
+  .tech-card p{font-size:0.87rem;color:var(--muted);line-height:1.6;}
+  .tech-badge{display:inline-block;background:rgba(192,57,43,0.08);color:var(--crimson);padding:3px 10px;border-radius:100px;font-size:0.72rem;font-weight:500;margin-top:12px;}
+
+  .cta{background:var(--crimson);padding:80px 60px;text-align:center;color:white;}
+  .cta h2{font-family:'Playfair Display',serif;font-size:2.5rem;margin-bottom:20px;}
+  .cta p{font-size:1rem;opacity:0.8;margin-bottom:36px;}
+  .cta-btn{display:inline-block;background:white;color:var(--crimson);padding:16px 40px;border-radius:100px;font-weight:500;text-decoration:none;transition:all 0.2s;}
+  .cta-btn:hover{background:var(--pale);transform:translateY(-2px);}
+
+  footer{background:var(--ink);color:rgba(255,255,255,0.35);padding:32px 60px;display:flex;justify-content:space-between;font-size:0.82rem;}
+  .fl{font-family:'Playfair Display',serif;color:white;font-size:1.1rem;}
+  .fl span{color:var(--gold);}
+
+  @media(max-width:768px){nav,about-hero,.tech-section,.cta,footer{padding-left:24px;padding-right:24px;}.nav-links{display:none;}.about-hero h1{font-size:2.2rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/home" class="nav-logo">Tongue<span>TCM</span></a>
+  <ul class="nav-links">
+    <li><a href="/home">Home</a></li>
+    <li><a href="/index">Analyze</a></li>
+  </ul>
+</nav>
+
+<div class="about-hero">
+  <div class="label">About This Project</div>
+  <h1>AI-Powered <em>Traditional</em><br>Chinese Medicine</h1>
+  <p>TongueTCM combines 2,500+ years of Traditional Chinese Medicine knowledge with modern deep learning to deliver accurate tongue colour classification and health interpretation.</p>
+</div>
+
+<section class="tech-section">
+  <div class="section-title">Technology Stack</div>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-icon">🧠</div>
+      <h3>Hybrid CNN Model</h3>
+      <p>Custom ResNet-inspired Convolutional Neural Network with Teacher-Student architecture for multi-scale feature extraction from tongue images.</p>
+      <span class="tech-badge">TensorFlow / Keras</span>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🎯</div>
+      <h3>Attention Mechanism</h3>
+      <p>Custom soft-attention layer (E-CA2 inspired) that focuses the model on the most diagnostically relevant regions of the tongue image.</p>
+      <span class="tech-badge">Custom Layer</span>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">👁️</div>
+      <h3>OpenCV Segmentation</h3>
+      <p>Colour-space based tongue region detection using HSV masking, morphological operations, and contour analysis to isolate the tongue.</p>
+      <span class="tech-badge">OpenCV</span>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🌐</div>
+      <h3>Flask Web Application</h3>
+      <p>Lightweight Python web framework serving the full application with user authentication, file upload, and dynamic result rendering.</p>
+      <span class="tech-badge">Python / Flask</span>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">📊</div>
+      <h3>TCM Knowledge Base</h3>
+      <p>Curated database of tongue colour–disease mappings, dietary guidelines, and specialist recommendations based on TCM literature.</p>
+      <span class="tech-badge">Domain Knowledge</span>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <h2>Try it for yourself</h2>
+  <p>Upload a tongue image and receive your personalised TCM health report in seconds.</p>
+  <a href="/index" class="cta-btn">Start Free Analysis →</a>
+</div>
+
+<footer>
+  <div class="fl">Tongue<span>TCM</span></div>
+  <div>© 2024 TongueTCM · AI-Powered Traditional Chinese Medicine</div>
+</footer>
+</body>
+</html>

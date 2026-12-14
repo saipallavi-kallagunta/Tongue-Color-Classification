@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnosis Result – TongueTCM</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #C0392B; --deep-red: #8B1A1A;
+    --gold: #D4AF37; --pale: #FDF6EC;
+    --ink: #1A0A0A; --muted: #6B4F4F;
+    --green: #2E7D32; --green-light: #E8F5E9;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: #F5EFE8; color: var(--ink); }
+
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 60px;
+    background: rgba(253,246,236,0.95);
+    border-bottom: 1px solid rgba(192,57,43,0.12);
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--deep-red); text-decoration: none; }
+  .nav-logo span { color: var(--gold); }
+
+  /* ── HERO RESULT ── */
+  .result-hero {
+    background: var(--ink);
+    padding: 60px;
+    color: white;
+    display: flex;
+    gap: 60px;
+    align-items: flex-start;
+  }
+
+  .result-image-col { flex-shrink: 0; }
+  .result-img-wrapper {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .result-img-wrapper img {
+    width: 340px; display: block;
+    border-radius: 20px;
+  }
+  .img-label {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(0,0,0,0.7); color: white;
+    padding: 4px 12px; border-radius: 100px;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.5px;
+    backdrop-filter: blur(4px);
+  }
+
+  .segmented-badge {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 12px;
+    font-size: 0.8rem; color: rgba(255,255,255,0.5);
+  }
+  .segmented-badge .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #4CAF50; box-shadow: 0 0 6px #4CAF50;
+  }
+
+  .result-info-col { flex: 1; }
+
+  .result-eyebrow {
+    font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .result-title span { color: var(--crimson); }
+
+  .result-disease {
+    font-size: 1.1rem; color: rgba(255,255,255,0.7);
+    margin-bottom: 32px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .result-disease::before {
+    content: '';
+    width: 24px; height: 1px; background: var(--crimson);
+  }
+
+  /* Confidence meter */
+  .confidence-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .conf-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .conf-label { font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+  .conf-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--gold);
+  }
+  .conf-bar {
+    height: 6px; background: rgba(255,255,255,0.1);
+    border-radius: 100px; overflow: hidden;
+  }
+  .conf-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+    border-radius: 100px;
+    transition: width 1.5s ease;
+    width: 0;
+  }
+
+  /* Meta tags */
+  .meta-tags { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  .meta-tag {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 16px; border-radius: 100px;
+    font-size: 0.82rem;
+  }
+  .meta-tag .mt-label { color: rgba(255,255,255,0.45); margin-right: 2px; }
+
+  /* ── MAIN CONTENT ── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+    padding: 40px 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    border: 1px solid rgba(192,57,43,0.08);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(20px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(192,57,43,0.08);
+  }
+  .card h3 .card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(192,57,43,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .card p { font-size: 0.92rem; line-height: 1.75; color: var(--muted); }
+
+  /* Foods */
+  .food-section { margin-top: 16px; }
+  .food-label {
+    font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .food-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip {
+    padding: 6px 14px; border-radius: 100px;
+    font-size: 0.82rem; font-weight: 500;
+  }
+  .chip.good { background: var(--green-light); color: var(--green); border: 1px solid rgba(46,125,50,0.2); }
+  .chip.avoid { background: rgba(192,57,43,0.08); color: var(--crimson); border: 1px solid rgba(192,57,43,0.2); }
+
+  /* Doctors */
+  .doctor-card {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(192,57,43,0.1);
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .doctor-card:hover {
+    border-color: var(--crimson);
+    box-shadow: 0 4px 20px rgba(192,57,43,0.1);
+  }
+  .doctor-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--crimson), var(--deep-red));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.3rem; flex-shrink: 0;
+  }
+  .doctor-info h4 { font-size: 0.95rem; font-weight: 500; margin-bottom: 2px; }
+  .doctor-info .specialty { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+  .doctor-meta { display: flex; align-items: center; gap: 12px; }
+  .star-rating {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 0.8rem;
+  }
+  .star { color: var(--gold); }
+  .star.empty { color: #DDD; }
+  .rating-num { font-weight: 600; margin-left: 4px; color: var(--ink); }
+  .exp-badge {
+    font-size: 0.72rem;
+    background: rgba(192,57,43,0.06);
+    color: var(--crimson);
+    padding: 2px 8px; border-radius: 100px;
+  }
+
+  /* Right sidebar */
+  .sidebar {}
+  .sidebar-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(192,57,43,0.08);
+    animation: fadeUp 0.6s ease both;
+  }
+  .sidebar-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; margin-bottom: 16px;
+    color: var(--ink);
+  }
+
+  /* Accuracy gauge */
+  .gauge-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 10px 0;
+  }
+  .gauge {
+    width: 140px; height: 70px;
+    position: relative; overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .gauge-bg {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 14px solid rgba(192,57,43,0.1);
+    position: absolute; top: 0; left: 0;
+    clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+  }
+  .gauge-fill {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 14px solid transparent;
+    border-bottom-color: var(--crimson);
+    border-left-color: var(--crimson);
+    position: absolute; top: 0; left: 0;
+    clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+    transform-origin: 70px 70px;
+    transform: rotate(-90deg);
+    transition: transform 1.5s ease;
+  }
+  .gauge-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--crimson);
+    font-weight: 700;
+  }
+  .gauge-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Quick stats */
+  .quick-stat {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid rgba(192,57,43,0.06);
+    font-size: 0.88rem;
+  }
+  .quick-stat:last-child { border-bottom: none; }
+  .qs-key { color: var(--muted); }
+  .qs-val { font-weight: 500; color: var(--ink); }
+
+  /* Actions */
+  .action-btn {
+    display: block; width: 100%;
+    padding: 13px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 500;
+    text-align: center; text-decoration: none;
+    cursor: pointer; border: none;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+  .action-btn.primary {
+    background: var(--crimson); color: white;
+    box-shadow: 0 4px 15px rgba(192,57,43,0.2);
+  }
+  .action-btn.primary:hover { background: var(--deep-red); transform: translateY(-1px); }
+  .action-btn.secondary {
+    background: transparent; color: var(--crimson);
+    border: 1.5px solid var(--crimson);
+  }
+  .action-btn.secondary:hover { background: rgba(192,57,43,0.05); }
+
+  /* Disclaimer */
+  .disclaimer {
+    text-align: center; padding: 24px 60px 48px;
+    font-size: 0.78rem; color: var(--muted);
+    line-height: 1.6;
+    max-width: 700px; margin: 0 auto;
+  }
+
+  @media (max-width: 1000px) {
+    .result-hero { flex-direction: column; padding: 40px 30px; }
+    .result-img-wrapper img { width: 100%; }
+    .content-grid { grid-template-columns: 1fr; padding: 30px 24px; }
+    nav { padding: 18px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/home" class="nav-logo">Tongue<span>TCM</span></a>
+  <a href="/index" style="font-size:0.88rem; color:var(--muted); text-decoration:none;">← New Analysis</a>
+</nav>
+
+<!-- HERO -->
+<div class="result-hero">
+  <!-- Image column -->
+  <div class="result-image-col">
+    <div class="result-img-wrapper">
+      <img src="/static/{{ result_image }}" alt="Tongue Analysis Result">
+      <div class="img-label">AI Annotated</div>
+    </div>
+    <div class="segmented-badge">
+      <div class="dot"></div>
+      OpenCV Segmentation Completed
+    </div>
+    <!-- {% if segmented_image %}
+    <div style="margin-top:16px">
+      <img src="/static/{{ segmented_image }}" alt="Segmented" style="width:100%;border-radius:12px;opacity:0.85;box-shadow:0 8px 20px rgba(0,0,0,0.3)">
+      <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:6px;text-align:center">OpenCV Tongue Region Detection</div>
+    </div>
+    {% endif %} -->
+  </div>
+
+  <!-- Info column -->
+  <div class="result-info-col">
+    <div class="result-eyebrow">TCM Diagnosis Complete</div>
+    <div class="result-title">Tongue Colour:<br><span>{{ predicted_label }}</span></div>
+    <div class="result-disease">{{ info.disease }}</div>
+
+    <!-- Confidence -->
+    <div class="confidence-card">
+      <div class="conf-row">
+        <div class="conf-label">Model Confidence</div>
+        <div class="conf-value" id="confVal">{{ confidence }}%</div>
+      </div>
+      <div class="conf-bar">
+        <div class="conf-fill" id="confFill"></div>
+      </div>
+    </div>
+
+    <!-- Meta -->
+    <div class="meta-tags">
+      <div class="meta-tag">
+        <span class="mt-label">Coating:</span>
+        <strong>{{ info.coating }}</strong>
+      </div>
+      <div class="meta-tag">
+        <span class="mt-label">Texture:</span>
+        <strong>{{ info.texture }}</strong>
+      </div>
+      <div class="meta-tag">
+        <span class="mt-label">Accuracy:</span>
+        <strong style="color:var(--gold)">{{ confidence }}%</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content-grid">
+  <div class="main-col">
+
+    <!-- TCM Interpretation -->
+    <div class="card" style="animation-delay:0s">
+      <h3>
+        <div class="card-icon">🔬</div>
+        TCM Interpretation
+      </h3>
+      <p>{{ info.tcm_interpretation }}</p>
+    </div>
+
+    <!-- Dietary Recommendations -->
+    <div class="card" style="animation-delay:0.1s">
+      <h3>
+        <div class="card-icon">🥗</div>
+        Dietary Recommendations
+      </h3>
+      <div class="food-section">
+        <div class="food-label">✅ Recommended Foods</div>
+        <div class="food-chips">
+          {% for food in info.recommended_foods %}
+          <span class="chip good">{{ food }}</span>
+          {% endfor %}
+        </div>
+        <div class="food-label">❌ Foods to Avoid</div>
+        <div class="food-chips">
+          {% for food in info.avoid_foods %}
+          <span class="chip avoid">{{ food }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Doctor Recommendations -->
+    <div class="card" style="animation-delay:0.2s">
+      <h3>
+        <div class="card-icon">👨‍⚕️</div>
+        Recommended Specialists
+      </h3>
+      {% for doc in info.doctors %}
+      <div class="doctor-card">
+        <div class="doctor-avatar">{{ loop.index }}️⃣</div>
+        <div class="doctor-info">
+          <h4>{{ doc.name }}</h4>
+          <div class="specialty">{{ doc.specialty }}</div>
+          <div class="doctor-meta">
+            <div class="star-rating">
+              {% set rating = doc.rating %}
+              {% for i in range(1, 6) %}
+                {% if i <= rating|int %}
+                  <span class="star">★</span>
+                {% elif i <= rating + 0.5 %}
+                  <span class="star">½</span>
+                {% else %}
+                  <span class="star empty">★</span>
+                {% endif %}
+              {% endfor %}
+              <span class="rating-num">{{ doc.rating }}</span>
+            </div>
+            <div class="exp-badge">{{ doc.experience }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <!-- Accuracy gauge -->
+    <div class="sidebar-card" style="animation-delay:0.05s">
+      <h4>Confidence Score</h4>
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <div class="gauge-bg"></div>
+          <div class="gauge-fill" id="gaugeFill"></div>
+        </div>
+        <div class="gauge-val">{{ confidence }}%</div>
+        <div class="gauge-label">Model Accuracy</div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="sidebar-card" style="animation-delay:0.1s">
+      <h4>Analysis Summary</h4>
+      <div class="quick-stat">
+        <div class="qs-key">Detected Colour</div>
+        <div class="qs-val">{{ predicted_label }}</div>
+      </div>
+      <div class="quick-stat">
+        <div class="qs-key">Coating</div>
+        <div class="qs-val">{{ info.coating }}</div>
+      </div>
+      <div class="quick-stat">
+        <div class="qs-key">Texture</div>
+        <div class="qs-val">{{ info.texture }}</div>
+      </div>
+      <div class="quick-stat">
+        <div class="qs-key">Confidence</div>
+        <div class="qs-val" style="color:var(--crimson)">{{ confidence }}%</div>
+      </div>
+      <div class="quick-stat">
+        <div class="qs-key">Doctors Found</div>
+        <div class="qs-val">{{ info.doctors|length }}</div>
+      </div>
+      <div class="quick-stat">
+        <div class="qs-key">Model</div>
+        <div class="qs-val">Hybrid CNN + RF</div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="sidebar-card" style="animation-delay:0.15s">
+      <h4>Actions</h4>
+      <a href="/index" class="action-btn primary">🔄 New Analysis</a>
+      <button class="action-btn secondary" onclick="window.print()">🖨️ Print Report</button>
+      <a href="/home" class="action-btn secondary" style="display:block;text-align:center;text-decoration:none;color:var(--crimson);padding:13px;border-radius:100px;border:1.5px solid var(--crimson);font-size:0.9rem;font-weight:500;margin-bottom:10px;transition:all 0.2s;">🏠 Home</a>
+    </div>
+
+  </div>
+</div>
+
+<div class="disclaimer">
+  ⚕️ <strong>Medical Disclaimer:</strong> This diagnosis is based on Traditional Chinese Medicine principles and AI analysis for informational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider.
+</div>
+
+<script>
+  // Animate confidence bar
+  window.addEventListener('load', () => {
+    const conf = {{ confidence }};
+    const fill = document.getElementById('confFill');
+    const gauge = document.getElementById('gaugeFill');
+
+    setTimeout(() => {
+      if (fill) fill.style.width = conf + '%';
+      // Gauge: map 0-100% to -90deg to +90deg
+      const deg = -90 + (conf / 100) * 180;
+      if (gauge) gauge.style.transform = `rotate(${deg}deg)`;
+    }, 300);
+  });
+</script>
+
+</body>
+</html>

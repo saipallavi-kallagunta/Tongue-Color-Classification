@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyze – TongueTCM</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #C0392B; --deep-red: #8B1A1A;
+    --gold: #D4AF37; --pale: #FDF6EC;
+    --ink: #1A0A0A; --muted: #6B4F4F;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--pale); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 60px;
+    background: rgba(253,246,236,0.95);
+    border-bottom: 1px solid rgba(192,57,43,0.12);
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--deep-red); text-decoration: none; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.88rem; font-weight: 500; letter-spacing: 0.4px; }
+  .nav-links a:hover { color: var(--crimson); }
+
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 65px); }
+
+  /* Left info panel */
+  .info-panel {
+    background: var(--ink); padding: 80px 60px;
+    display: flex; flex-direction: column; justify-content: center;
+    color: white; position: relative; overflow: hidden;
+  }
+  .info-panel::before {
+    content: '舌'; position: absolute; bottom: -40px; right: -40px;
+    font-size: 300px; color: rgba(255,255,255,0.02);
+    font-family: serif; pointer-events: none; line-height: 1;
+  }
+  .info-eyebrow { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .info-panel h2 { font-family: 'Playfair Display', serif; font-size: 2.8rem; line-height: 1.15; margin-bottom: 24px; }
+  .info-panel h2 em { font-style: italic; color: var(--gold); }
+  .info-panel > p { font-size: 0.95rem; line-height: 1.7; color: rgba(255,255,255,0.6); margin-bottom: 48px; max-width: 400px; }
+  .features { display: flex; flex-direction: column; gap: 20px; }
+  .feature { display: flex; align-items: flex-start; gap: 16px; padding: 20px; background: rgba(255,255,255,0.04); border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); transition: background 0.2s; }
+  .feature:hover { background: rgba(255,255,255,0.07); }
+  .feature-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(192,57,43,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .feature-text h4 { font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; }
+  .feature-text p { font-size: 0.8rem; color: rgba(255,255,255,0.45); line-height: 1.5; }
+
+  /* Right panel */
+  .upload-panel { padding: 80px 60px; display: flex; flex-direction: column; justify-content: center; }
+  .upload-panel h3 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 8px; }
+  .upload-panel > p { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; margin-bottom: 28px; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(192,57,43,0.2); }
+  .tab-btn {
+    flex: 1; padding: 12px 20px; background: white; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500;
+    color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .tab-btn:first-child { border-right: 1.5px solid rgba(192,57,43,0.2); }
+  .tab-btn.active { background: var(--crimson); color: white; }
+  .tab-btn:not(.active):hover { background: rgba(192,57,43,0.06); color: var(--crimson); }
+
+  /* Tab panels */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Upload drop zone */
+  .drop-zone {
+    border: 2px dashed rgba(192,57,43,0.3); border-radius: 20px;
+    padding: 50px 40px; text-align: center; cursor: pointer;
+    transition: all 0.3s; background: white; position: relative; margin-bottom: 20px;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--crimson); background: rgba(192,57,43,0.02); }
+  .drop-zone input { display: none; }
+  .drop-icon { width: 64px; height: 64px; background: rgba(192,57,43,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+  .drop-zone:hover .drop-icon { background: rgba(192,57,43,0.15); }
+  .drop-icon svg { width: 28px; height: 28px; stroke: var(--crimson); }
+  .drop-zone h4 { font-size: 1rem; margin-bottom: 6px; }
+  .drop-zone p { font-size: 0.85rem; color: var(--muted); }
+  .browse { color: var(--crimson); font-weight: 500; }
+
+  #preview-container { display: none; position: relative; margin-bottom: 20px; }
+  #preview-img { width: 100%; border-radius: 16px; max-height: 260px; object-fit: cover; box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+  #remove-btn { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  #file-name { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 8px; }
+
+  /* Camera panel */
+  .camera-box {
+    background: #0d0d0d; border-radius: 20px; overflow: hidden;
+    position: relative; margin-bottom: 20px; aspect-ratio: 4/3;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #videoEl { width: 100%; height: 100%; object-fit: cover; display: none; transform: scaleX(-1); }
+  #capturedCanvas { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .camera-placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 12px; color: rgba(255,255,255,0.4);
+  }
+  .camera-placeholder svg { width: 48px; height: 48px; opacity: 0.4; }
+  .camera-placeholder p { font-size: 0.85rem; }
+
+  /* Crosshair overlay */
+  .crosshair {
+    position: absolute; inset: 0; pointer-events: none;
+    display: none; align-items: center; justify-content: center;
+  }
+  .crosshair.active { display: flex; }
+  .crosshair-ring {
+    width: 160px; height: 110px; border-radius: 50%;
+    border: 2px dashed rgba(212,175,55,0.7);
+    box-shadow: 0 0 0 9999px rgba(0,0,0,0.35);
+  }
+  .crosshair-label {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    color: rgba(212,175,55,0.9); font-size: 0.78rem; letter-spacing: 1px;
+    text-transform: uppercase; white-space: nowrap;
+  }
+
+  /* Camera buttons */
+  .cam-controls { display: flex; gap: 12px; margin-bottom: 20px; }
+  .cam-btn {
+    flex: 1; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .cam-btn-start { background: var(--ink); color: white; }
+  .cam-btn-start:hover { background: #2d1a1a; }
+  .cam-btn-capture { background: var(--crimson); color: white; }
+  .cam-btn-capture:hover { background: var(--deep-red); }
+  .cam-btn-retake { background: white; color: var(--muted); border: 1.5px solid rgba(192,57,43,0.2); }
+  .cam-btn-retake:hover { border-color: var(--crimson); color: var(--crimson); }
+  .cam-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Shared submit */
+  .submit-btn {
+    width: 100%; background: var(--crimson); color: white;
+    border: none; border-radius: 100px; padding: 16px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+    cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 6px 20px rgba(192,57,43,0.25);
+  }
+  .submit-btn:hover { background: var(--deep-red); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(192,57,43,0.35); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .error-msg {
+    background: rgba(192,57,43,0.1); color: var(--crimson);
+    padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 20px;
+    border: 1px solid rgba(192,57,43,0.2);
+    display: {% if error %}flex{% else %}none{% endif %};
+    align-items: center; gap: 8px;
+  }
+
+  .tips-bar { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.2); border-radius: 12px; padding: 16px 20px; margin-top: 20px; display: flex; gap: 12px; align-items: flex-start; }
+  .tips-bar p { font-size: 0.83rem; color: var(--muted); line-height: 1.5; }
+  .tips-bar strong { color: var(--ink); }
+
+  /* Loading overlay */
+  .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(26,10,10,0.85); z-index: 999; flex-direction: column; align-items: center; justify-content: center; color: white; }
+  .loading-overlay.active { display: flex; }
+  .loader { width: 60px; height: 60px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--crimson); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 24px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-overlay h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 8px; }
+  .loading-overlay p { color: rgba(255,255,255,0.5); font-size: 0.9rem; }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .info-panel, .upload-panel { padding: 50px 24px; }
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/home" class="nav-logo">Tongue<span>TCM</span></a>
+  <ul class="nav-links">
+    <li><a href="/home">Home</a></li>
+    <li><a href="/about">About</a></li>
+  </ul>
+</nav>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loader"></div>
+  <h3>Analyzing your tongue…</h3>
+  <p>OpenCV segmentation → Feature extraction → TCM mapping</p>
+</div>
+
+<main>
+  <!-- Left: Info -->
+  <div class="info-panel">
+    <div class="info-eyebrow">TCM Tongue Diagnosis</div>
+    <h2>Unlock <em>ancient</em> insights from a single photo</h2>
+    <p>Use your live camera or upload an image. Our AI segments the tongue region and maps the colour to a TCM health interpretation.</p>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">📷</div>
+        <div class="feature-text">
+          <h4>Live Camera Capture</h4>
+          <p>Capture directly from your webcam in real-time — no file saving needed</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">👁️</div>
+        <div class="feature-text">
+          <h4>OpenCV Segmentation</h4>
+          <p>HSV masking + contour detection isolates the tongue automatically</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🧬</div>
+        <div class="feature-text">
+          <h4>Hybrid AI Model</h4>
+          <p>ResNet + Attention + Random Forest — 94%+ classification accuracy</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🩺</div>
+        <div class="feature-text">
+          <h4>Doctor Recommendations</h4>
+          <p>Matched TCM specialists with ratings and dietary guidance</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Camera + Upload tabs -->
+  <div class="upload-panel">
+    <h3>Tongue Analysis</h3>
+    <p>Capture a live photo or upload an existing image</p>
+
+    {% if error %}
+    <div class="error-msg" style="display:flex">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCam" onclick="switchTab('camera')">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
+        Live Camera
+      </button>
+      <button class="tab-btn" id="tabUp" onclick="switchTab('upload')">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        Upload Image
+      </button>
+    </div>
+
+    <!-- ── CAMERA TAB ── -->
+    <div class="tab-panel active" id="panelCamera">
+      <div class="camera-box" id="cameraBox">
+        <div class="camera-placeholder" id="camPlaceholder">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <p>Camera not started</p>
+        </div>
+        <video id="videoEl" autoplay playsinline></video>
+        <canvas id="capturedCanvas"></canvas>
+        <!-- Crosshair guide shown during live feed -->
+        <div class="crosshair" id="crosshair">
+          <div class="crosshair-ring"></div>
+          <div class="crosshair-label">Position tongue here</div>
+        </div>
+      </div>
+
+      <div class="cam-controls" id="camControls">
+        <button class="cam-btn cam-btn-start" id="btnStart" onclick="startCamera()">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+          Start Camera
+        </button>
+        <button class="cam-btn cam-btn-capture" id="btnCapture" onclick="capturePhoto()" disabled>
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+          Capture Photo
+        </button>
+      </div>
+
+      <div style="display:none" id="retakeRow">
+        <button class="cam-btn cam-btn-retake" onclick="retakePhoto()" style="width:100%; margin-bottom:12px;">
+          ↩ Retake Photo
+        </button>
+      </div>
+
+      <button class="submit-btn" id="camSubmitBtn" onclick="submitCapture()" disabled>
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        Diagnose Captured Photo
+      </button>
+    </div>
+
+    <!-- ── UPLOAD TAB ── -->
+    <div class="tab-panel" id="panelUpload">
+      <form action="/predict2" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" name="file" accept=".png,.jpg,.jpeg" onchange="handleFile(this)">
+          <div class="drop-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+          <h4>Drop your tongue image here</h4>
+          <p>or <span class="browse">browse files</span></p>
+          <p style="margin-top:8px; font-size:0.78rem;">PNG, JPG, JPEG up to 10MB</p>
+        </div>
+
+        <div id="preview-container">
+          <img id="preview-img" src="" alt="Preview">
+          <button type="button" id="remove-btn" onclick="removeFile()">✕</button>
+          <div id="file-name"></div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn" onclick="showLoading()">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+          Diagnose My Tongue
+        </button>
+      </form>
+    </div>
+
+    <div class="tips-bar">
+      <span>💡</span>
+      <p><strong>Best results:</strong> Use natural daylight, stick tongue out fully, avoid food/drink 30 min before, keep camera steady at 15–20cm distance.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── Tab switching ──────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.getElementById('panelCamera').classList.toggle('active', tab === 'camera');
+    document.getElementById('panelUpload').classList.toggle('active', tab === 'upload');
+    document.getElementById('tabCam').classList.toggle('active', tab === 'camera');
+    document.getElementById('tabUp').classList.toggle('active', tab === 'upload');
+    // Stop camera if switching away
+    if (tab === 'upload' && stream) stopCamera();
+  }
+
+  // ── Camera logic ───────────────────────────────────────────────────────────
+  let stream = null;
+  let capturedDataURL = null;
+
+  async function startCamera() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+      const video = document.getElementById('videoEl');
+      video.srcObject = stream;
+      video.style.display = 'block';
+      document.getElementById('camPlaceholder').style.display = 'none';
+      document.getElementById('capturedCanvas').style.display = 'none';
+      document.getElementById('crosshair').classList.add('active');
+      document.getElementById('btnStart').disabled = true;
+      document.getElementById('btnCapture').disabled = false;
+      document.getElementById('retakeRow').style.display = 'none';
+      document.getElementById('camSubmitBtn').disabled = true;
+      capturedDataURL = null;
+    } catch (err) {
+      alert('Camera access denied or not available. Please allow camera permissions and try again.');
+      console.error(err);
+    }
+  }
+
+  function capturePhoto() {
+    const video = document.getElementById('videoEl');
+    const canvas = document.getElementById('capturedCanvas');
+    canvas.width  = video.videoWidth  || 640;
+    canvas.height = video.videoHeight || 480;
+    // Mirror the capture to match real orientation (video is CSS-mirrored)
+    const ctx = canvas.getContext('2d');
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    capturedDataURL = canvas.toDataURL('image/jpeg', 0.92);
+
+    // Show still, hide live feed
+    video.style.display = 'none';
+    canvas.style.display = 'block';
+    document.getElementById('crosshair').classList.remove('active');
+    document.getElementById('btnCapture').disabled = true;
+    document.getElementById('retakeRow').style.display = 'block';
+    document.getElementById('camSubmitBtn').disabled = false;
+    stopCamera();
+  }
+
+  function retakePhoto() {
+    capturedDataURL = null;
+    document.getElementById('capturedCanvas').style.display = 'none';
+    document.getElementById('retakeRow').style.display = 'none';
+    document.getElementById('camSubmitBtn').disabled = true;
+    document.getElementById('btnStart').disabled = false;
+    document.getElementById('btnCapture').disabled = true;
+    document.getElementById('videoEl').style.display = 'none';
+    document.getElementById('camPlaceholder').style.display = 'flex';
+  }
+
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  }
+
+  function submitCapture() {
+    if (!capturedDataURL) return;
+    document.getElementById('loadingOverlay').classList.add('active');
+    fetch('/capture', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: capturedDataURL })
+    })
+    .then(res => res.text())
+    .then(html => { document.open(); document.write(html); document.close(); })
+    .catch(err => {
+      document.getElementById('loadingOverlay').classList.remove('active');
+      alert('Error during analysis. Please try again.');
+      console.error(err);
+    });
+  }
+
+  // ── Upload logic ───────────────────────────────────────────────────────────
+  function handleFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('preview-img').src = e.target.result;
+      document.getElementById('file-name').textContent = file.name;
+      document.getElementById('preview-container').style.display = 'block';
+      document.getElementById('dropZone').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeFile() {
+    document.getElementById('fileInput').value = '';
+    document.getElementById('preview-container').style.display = 'none';
+    document.getElementById('dropZone').style.display = 'block';
+  }
+
+  function showLoading() {
+    if (document.getElementById('fileInput').files.length > 0)
+      document.getElementById('loadingOverlay').classList.add('active');
+  }
+
+  // Drag and drop
+  const dz = document.getElementById('dropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) {
+      document.getElementById('fileInput').files = e.dataTransfer.files;
+      handleFile(document.getElementById('fileInput'));
+    }
+  });
+</script>
+</body>
+</html>

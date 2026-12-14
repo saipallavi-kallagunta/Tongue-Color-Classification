@@ -1,0 +1,9 @@
+tensorflow==2.19.0
+keras==3.10.0
+numpy==2.0.2
+pandas==2.2.2
+scikit-learn
+opencv-python
+seaborn==0.13.2
+matplotlib==3.10.0
+flask
